@@ -1,0 +1,118 @@
+# Add these sections to your Home Assistant configuration.yaml
+# (If you already have input_number:, input_select:, input_boolean:, or media_player:
+#  sections, merge these entries under your existing keys.)
+#
+# Note: Do NOT add `initial:` to the helpers — omitting `initial:` lets Home Assistant
+# persist your calibrated levels, active profile, and Auto toggle across restarts.
+
+input_number:
+  bose_ps5_volume_steps:
+    name: "Bose PS5 Volume Steps"
+    min: 1
+    max: 100
+    step: 1
+    mode: slider
+    icon: mdi:sony-playstation
+  bose_pc_volume_steps:
+    name: "Bose PC Volume Steps"
+    min: 1
+    max: 100
+    step: 1
+    mode: slider
+    icon: mdi:desktop-tower
+  bose_zero_reset_steps:
+    name: "Bose Zero Reset Steps"
+    min: 15
+    max: 100
+    step: 1
+    mode: slider
+    icon: mdi:volume-off
+  bose_estimated_volume:
+    name: "Bose Estimated Volume Step"
+    min: 0
+    max: 100
+    step: 1
+    mode: box
+    icon: mdi:volume-high
+
+input_select:
+  bose_active_profile:
+    name: "Bose Active Volume Profile"
+    options:
+      - "Zero"
+      - "PS5"
+      - "PC"
+      - "Custom"
+    icon: mdi:speaker
+
+input_boolean:
+  bose_auto_volume:
+    name: "Bose Auto Volume Control"
+    icon: mdi:volume-source
+
+# Universal Media Player wrapper — exposes one unified `media_player.bose_solo_5`
+# for Google Home, Alexa, Assist, and 3D floorplans like NeonPlan 3D.
+# Replace `button.sitting_room_bose_solo_5_*` if your ESPHome entity prefix differs.
+media_player:
+  - platform: universal
+    name: "Bose Solo 5"
+    unique_id: bose_solo_5_universal_media_player
+    device_class: speaker
+    attributes:
+      state: sensor.bose_solo_5_media_state
+      volume_level: sensor.bose_solo_5_media_state|volume_level
+      source: sensor.bose_solo_5_media_state|source
+      source_list: sensor.bose_solo_5_media_state|source_list
+    commands:
+      turn_on:
+        action: button.press
+        target:
+          entity_id: button.sitting_room_bose_solo_5_power
+      turn_off:
+        action: button.press
+        target:
+          entity_id: button.sitting_room_bose_solo_5_power
+      volume_up:
+        action: script.bose_nudge_volume
+        data:
+          direction: up
+      volume_down:
+        action: script.bose_nudge_volume
+        data:
+          direction: down
+      volume_set:
+        action: script.bose_set_volume_level
+        data:
+          volume_level: "{{ volume_level }}"
+      volume_mute:
+        action: button.press
+        target:
+          entity_id: button.sitting_room_bose_solo_5_mute
+      select_source:
+        action: script.bose_select_source
+        data:
+          source: "{{ source }}"
+      media_play:
+        action: button.press
+        target:
+          entity_id: button.sitting_room_bose_solo_5_play_pause
+      media_pause:
+        action: button.press
+        target:
+          entity_id: button.sitting_room_bose_solo_5_play_pause
+      media_play_pause:
+        action: button.press
+        target:
+          entity_id: button.sitting_room_bose_solo_5_play_pause
+      media_stop:
+        action: button.press
+        target:
+          entity_id: button.sitting_room_bose_solo_5_stop
+      media_next_track:
+        action: button.press
+        target:
+          entity_id: button.sitting_room_bose_solo_5_next_track
+      media_previous_track:
+        action: button.press
+        target:
+          entity_id: button.sitting_room_bose_solo_5_previous_track

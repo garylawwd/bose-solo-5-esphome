@@ -1,0 +1,5 @@
+# Minimal dashboard card YAML (all entity IDs default to the Bose Solo 5 setup,
+# and every entity ID is overridable if your naming differs).
+type: custom:lawwd-soundbar-card
+name: Soundbar
+repeat_ms: 108

@@ -1,0 +1,166 @@
+<svg viewBox="0 0 820 400" width="820" height="400" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow-sig" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" />
+    </marker>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#111827" />
+    </linearGradient>
+  </defs>
+
+  <!-- Standalone Canvas Background (looks sharp in both GitHub light & dark mode) -->
+  <rect x="0" y="0" width="820" height="400" rx="14" fill="url(#bg-grad)" stroke="#334155" stroke-width="1.5" />
+
+  <!-- Title -->
+  <text x="410" y="28" text-anchor="middle" fill="#f8fafc" font-size="16" font-weight="700">Bose Solo 5 Internal ESP32-C3 IR Controller — Wiring Diagram</text>
+
+  <!-- ==================== LEFT: BOSE SOLO 5 PCB ==================== -->
+  <g id="bose-pcb">
+    <rect x="22" y="56" width="178" height="236" rx="10" fill="#14532d" stroke="#22c55e" stroke-opacity="0.55" stroke-width="1.5" />
+    <text x="111" y="80" text-anchor="middle" fill="#dcfce7" font-size="14" font-weight="700">Bose Solo 5 PCB</text>
+    <text x="111" y="97" text-anchor="middle" fill="#86efac" font-size="12">Always-On Standby Tap</text>
+
+    <!-- TP635 (+5.16V Always-On Test Pad) -->
+    <rect x="36" y="112" width="150" height="58" rx="8" fill="#1e293b" stroke="#ef4444" stroke-opacity="0.7" stroke-width="1.2" />
+    <circle cx="166" cy="134" r="8" fill="#facc15" stroke="#fef08a" stroke-width="2" />
+    <text x="46" y="131" fill="#fca5a5" font-size="13" font-weight="700">TP635 (+5.16V)</text>
+    <text x="46" y="147" fill="#cbd5e1" font-size="11">0&#937; to H8 220 16H (+)</text>
+    <text x="46" y="161" fill="#fde68a" font-size="10.5">Scrape pad before tinning</text>
+
+    <!-- J301 USB-A Outer GND Pin -->
+    <rect x="36" y="182" width="150" height="52" rx="8" fill="#1e293b" stroke="#94a3b8" stroke-opacity="0.7" stroke-width="1.2" />
+    <circle cx="166" cy="208" r="8" fill="#0f172a" stroke="#e2e8f0" stroke-width="2" />
+    <text x="46" y="203" fill="#f1f5f9" font-size="13" font-weight="700">J301 Outer Pin</text>
+    <text x="46" y="219" fill="#cbd5e1" font-size="11">GND (0&#937; to USB shell)</text>
+
+    <!-- Safety Warning Box -->
+    <rect x="36" y="244" width="150" height="38" rx="6" fill="#450a0a" stroke="#ef4444" stroke-opacity="0.6" stroke-width="1" />
+    <text x="111" y="259" text-anchor="middle" fill="#fecaca" font-size="10.5" font-weight="700">AVOID: Cap by L602 (20V!)</text>
+    <text x="111" y="274" text-anchor="middle" fill="#fca5a5" font-size="10.5">&amp; J301 VBUS (0V standby)</text>
+  </g>
+
+  <!-- ==================== CENTER: ESP32-C3 SUPER MINI ==================== -->
+  <g id="esp32-board">
+    <rect x="294" y="64" width="154" height="252" rx="10" fill="#1e1b4b" stroke="#6366f1" stroke-width="1.8" />
+
+    <!-- USB-C Port (Top) -->
+    <rect x="341" y="54" width="60" height="24" rx="4" fill="#94a3b8" stroke="#cbd5e1" stroke-width="1.5" />
+    <text x="371" y="70" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">USB-C</text>
+
+    <!-- ESP32-C3 Chip -->
+    <rect x="344" y="144" width="54" height="54" rx="4" fill="#0f172a" stroke="#64748b" stroke-width="1.2" />
+    <text x="371" y="168" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="700">ESP32</text>
+    <text x="371" y="184" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="700">C3</text>
+
+    <!-- Ceramic Wi-Fi Antenna (Bottom) -->
+    <rect x="344" y="284" width="54" height="22" rx="3" fill="#b91c1c" stroke="#fca5a5" stroke-width="1.2" />
+    <text x="371" y="299" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="600">Wi-Fi</text>
+
+    <!-- Board Title -->
+    <text x="371" y="352" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700">ESP32-C3 Super Mini</text>
+    <text x="371" y="369" text-anchor="middle" fill="#94a3b8" font-size="12">(Top view, USB-C up)</text>
+
+    <!-- LEFT PINS (5, 6, 7, 8, 9, 10, 20, 21) -->
+    <g fill="#475569" stroke="#94a3b8" stroke-width="1.2" font-size="12">
+      <circle cx="308" cy="100" r="5" /><text x="319" y="104" fill="#94a3b8" stroke="none">5</text>
+      <circle cx="308" cy="124" r="5" /><text x="319" y="128" fill="#94a3b8" stroke="none">6</text>
+      <circle cx="308" cy="148" r="5" /><text x="319" y="152" fill="#94a3b8" stroke="none">7</text>
+      <circle cx="308" cy="172" r="5" /><text x="319" y="176" fill="#94a3b8" stroke="none">8</text>
+      <circle cx="308" cy="196" r="5" /><text x="319" y="200" fill="#94a3b8" stroke="none">9</text>
+      <circle cx="308" cy="220" r="5" /><text x="319" y="224" fill="#94a3b8" stroke="none">10</text>
+      <circle cx="308" cy="244" r="5" /><text x="319" y="248" fill="#94a3b8" stroke="none">20</text>
+      <circle cx="308" cy="268" r="5" /><text x="319" y="272" fill="#94a3b8" stroke="none">21</text>
+    </g>
+
+    <!-- RIGHT PINS (5V, G, 3V3, 4, 3, 2, 1, 0) -->
+    <circle cx="434" cy="100" r="6.5" fill="#dc2626" stroke="#fecaca" stroke-width="2" />
+    <text x="421" y="104" text-anchor="end" fill="#fca5a5" font-size="12" font-weight="700">5V</text>
+
+    <circle cx="434" cy="124" r="6.5" fill="#0f172a" stroke="#e2e8f0" stroke-width="2" />
+    <text x="421" y="128" text-anchor="end" fill="#f8fafc" font-size="12" font-weight="700">G</text>
+
+    <circle cx="434" cy="148" r="5" fill="#475569" stroke="#94a3b8" stroke-width="1.2" />
+    <text x="421" y="152" text-anchor="end" fill="#94a3b8" font-size="12">3V3</text>
+
+    <circle cx="434" cy="172" r="6.5" fill="#f59e0b" stroke="#fef08a" stroke-width="2" />
+    <text x="421" y="176" text-anchor="end" fill="#fde047" font-size="12" font-weight="700">4</text>
+
+    <g fill="#475569" stroke="#94a3b8" stroke-width="1.2" font-size="12">
+      <circle cx="434" cy="196" r="5" /><text x="421" y="200" text-anchor="end" fill="#94a3b8" stroke="none">3</text>
+      <circle cx="434" cy="220" r="5" /><text x="421" y="224" text-anchor="end" fill="#94a3b8" stroke="none">2</text>
+      <circle cx="434" cy="244" r="5" /><text x="421" y="248" text-anchor="end" fill="#94a3b8" stroke="none">1</text>
+      <circle cx="434" cy="268" r="5" /><text x="421" y="272" text-anchor="end" fill="#94a3b8" stroke="none">0</text>
+    </g>
+  </g>
+
+  <!-- ==================== RIGHT: DUAL 220Ω PARALLEL RESISTORS & 3MM IR LED ==================== -->
+  <g id="ir-signal">
+    <!-- Wire from GPIO4 to Parallel Split -->
+    <path d="M 441 172 L 502 172" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round" />
+    <!-- Parallel Split Branches -->
+    <path d="M 502 172 L 502 152 L 520 152" fill="none" stroke="#f59e0b" stroke-width="2.5" />
+    <path d="M 502 172 L 502 192 L 520 192" fill="none" stroke="#f59e0b" stroke-width="2.5" />
+    <circle cx="502" cy="172" r="4" fill="#f59e0b" />
+
+    <!-- Top 220Ω Resistor (Red-Red-Brown-Gold) -->
+    <rect x="520" y="140" width="66" height="24" rx="6" fill="#d6b27c" stroke="#92400e" stroke-width="1.5" />
+    <rect x="531" y="140" width="6.5" height="24" fill="#dc2626" />
+    <rect x="543" y="140" width="6.5" height="24" fill="#dc2626" />
+    <rect x="555" y="140" width="6.5" height="24" fill="#78350f" />
+    <rect x="571" y="140" width="5" height="24" fill="#eab308" />
+
+    <!-- Bottom 220Ω Resistor (Red-Red-Brown-Gold) -->
+    <rect x="520" y="180" width="66" height="24" rx="6" fill="#d6b27c" stroke="#92400e" stroke-width="1.5" />
+    <rect x="531" y="180" width="6.5" height="24" fill="#dc2626" />
+    <rect x="543" y="180" width="6.5" height="24" fill="#dc2626" />
+    <rect x="555" y="180" width="6.5" height="24" fill="#78350f" />
+    <rect x="571" y="180" width="5" height="24" fill="#eab308" />
+
+    <!-- Parallel Rejoin -->
+    <path d="M 586 152 L 604 152 L 604 172" fill="none" stroke="#f59e0b" stroke-width="2.5" />
+    <path d="M 586 192 L 604 192 L 604 172" fill="none" stroke="#f59e0b" stroke-width="2.5" />
+    <circle cx="604" cy="172" r="4" fill="#f59e0b" />
+
+    <!-- Label above resistors -->
+    <text x="553" y="121" text-anchor="middle" fill="#fde047" font-size="12.5" font-weight="700">2&#215; 220&#937; Parallel</text>
+    <text x="553" y="135" text-anchor="middle" fill="#94a3b8" font-size="11.5">(= 110&#937;, ~18mA peak)</text>
+
+    <!-- Wire to IR LED (+) -->
+    <path d="M 604 172 L 676 172" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round" marker-end="url(#arrow-sig)" />
+  </g>
+
+  <!-- 3mm 940nm IR LED -->
+  <g id="ir-led">
+    <path d="M 696 158 L 746 158 A 28 28 0 0 1 746 214 L 696 214 Z" fill="#a855f7" fill-opacity="0.2" stroke="#c084fc" stroke-width="2" />
+    <rect x="690" y="154" width="8" height="64" rx="2" fill="#c084fc" fill-opacity="0.38" stroke="#c084fc" stroke-width="1.5" />
+    <text x="734" y="142" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700">3mm IR LED</text>
+
+    <!-- IR Emission Waves -->
+    <path d="M 782 174 Q 790 186 782 198" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" />
+    <path d="M 792 168 Q 803 186 792 204" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" opacity="0.65" />
+
+    <text x="668" y="163" text-anchor="end" fill="#fde047" font-size="12" font-weight="700">+ (Anode)</text>
+    <text x="668" y="216" text-anchor="end" fill="#cbd5e1" font-size="12" font-weight="700">&#8722; (Cathode)</text>
+    <text x="736" y="236" text-anchor="middle" fill="#cbd5e1" font-size="11.5">Aim at Bose</text>
+    <text x="736" y="251" text-anchor="middle" fill="#cbd5e1" font-size="11.5">IR receiver</text>
+  </g>
+
+  <!-- ==================== WIRE: +5.16V POWER (RED) ==================== -->
+  <g id="wire-5v">
+    <path d="M 174 134 L 244 134 L 244 44 L 478 44 L 478 100 L 441 100" fill="none" stroke="#ef4444" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" />
+    <rect x="292" y="34" width="158" height="20" rx="4" fill="#dc2626" />
+    <text x="371" y="48" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">TP635 +5.16V &#8594; 5V</text>
+  </g>
+
+  <!-- ==================== WIRE: COMMON GND (2 WIRES TO G) ==================== -->
+  <g id="wire-gnd">
+    <path d="M 174 208 L 252 208 L 252 330 L 474 330 L 474 180 A 8 8 0 0 1 474 164 L 474 124 L 441 124" fill="none" stroke="#94a3b8" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M 690 200 L 634 200 L 634 268 L 474 268" fill="none" stroke="#94a3b8" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" />
+
+    <circle cx="474" cy="268" r="6" fill="#0f172a" stroke="#f8fafc" stroke-width="2.5" />
+    <rect x="492" y="278" width="186" height="42" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1.2" />
+    <text x="585" y="296" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">Common Ground (2 wires)</text>
+    <text x="585" y="312" text-anchor="middle" fill="#94a3b8" font-size="11.5">J301 GND + IR LED (&#8722;) &#8594; G</text>
+  </g>
+</svg>

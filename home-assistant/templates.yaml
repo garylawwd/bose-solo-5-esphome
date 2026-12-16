@@ -1,0 +1,20 @@
+# Add this under `template:` in configuration.yaml (or in your included templates.yaml)
+# Replace `switch.wake_pc` and `switch.ps5_279_power` with your own PC/console entities.
+
+- sensor:
+    - name: "Bose Solo 5 Media State"
+      unique_id: bose_solo_5_media_state
+      icon: mdi:soundbar
+      state: >
+        {% if is_state('switch.wake_pc', 'on') or is_state('switch.ps5_279_power', 'on') %}
+          on
+        {% else %}
+          standby
+        {% endif %}
+      attributes:
+        volume_level: >
+          {% set cur = states('input_number.bose_estimated_volume') | float(0) %}
+          {% set mx = [states('input_number.bose_zero_reset_steps') | float(100), 1] | max %}
+          {{ ([0.0, [cur / mx, 1.0] | min] | max) | round(2) }}
+        source: "{{ states('input_select.bose_active_profile') }}"
+        source_list: "{{ ['Zero', 'PS5', 'PC', 'AUX', 'Bluetooth'] }}"

@@ -1,0 +1,6 @@
+# ESPHome build cache and local secrets (NEVER commit real secrets!)
+/.esphome/
+/secrets.yaml
+*.bin
+.DS_Store
+Thumbs.db

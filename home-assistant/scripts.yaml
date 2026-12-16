@@ -1,0 +1,334 @@
+# Add these scripts to your Home Assistant scripts.yaml.
+# Replace `button.sitting_room_bose_solo_5_*` if your ESPHome entity prefix differs.
+#
+# Timing note: The Bose Solo 5 has a 0-100 volume scale (100 clicks from 0 to max)
+# and natively repeats every ~108ms (10 seconds for a full 0-100 ramp).
+
+bose_step_volume:
+  alias: 'Bose: Step Volume'
+  mode: queued
+  icon: mdi:volume-medium
+  fields:
+    direction:
+      name: Direction
+      required: true
+      selector:
+        select:
+          options:
+          - up
+          - down
+    steps:
+      name: Steps
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 100
+  sequence:
+  - repeat:
+      count: '{{ steps | int(0) }}'
+      sequence:
+      - action: button.press
+        target:
+          entity_id: >
+            {% if direction == 'up' %}
+              button.sitting_room_bose_solo_5_volume_up
+            {% else %}
+              button.sitting_room_bose_solo_5_volume_down
+            {% endif %}
+      - delay:
+          milliseconds: 108
+
+bose_reset_to_zero:
+  alias: 'Bose: Reset Volume to Zero'
+  mode: queued
+  icon: mdi:volume-off
+  fields:
+    full_reset:
+      name: Full Reset
+      description: Send full 0-to-max steps instead of smart current+15
+      required: false
+      default: false
+      selector:
+        boolean: {}
+  sequence:
+  - variables:
+      max_steps: '{{ states(''input_number.bose_zero_reset_steps'') | int(100) }}'
+      cur_vol: '{{ states(''input_number.bose_estimated_volume'') | int(100) }}'
+      steps_to_send: >
+        {% if full_reset | default(false) %}
+          {{ max_steps }}
+        {% else %}
+          {{ [max_steps, cur_vol + 15] | min }}
+        {% endif %}
+  - action: script.bose_step_volume
+    data:
+      direction: down
+      steps: '{{ steps_to_send | int(100) }}'
+  - action: input_number.set_value
+    target:
+      entity_id: input_number.bose_estimated_volume
+    data:
+      value: 0
+  - action: input_select.select_option
+    target:
+      entity_id: input_select.bose_active_profile
+    data:
+      option: Zero
+
+bose_set_profile:
+  alias: 'Bose: Set Volume Profile'
+  mode: queued
+  icon: mdi:speaker
+  fields:
+    target_profile:
+      name: Target Profile
+      required: true
+      selector:
+        select:
+          options:
+          - PS5
+          - PC
+  sequence:
+  - variables:
+      current_vol: '{{ states(''input_number.bose_estimated_volume'') | int(0) }}'
+      ps5_vol: '{{ states(''input_number.bose_ps5_volume_steps'') | int(10) }}'
+      pc_vol: '{{ states(''input_number.bose_pc_volume_steps'') | int(22) }}'
+      target_vol: '{{ ps5_vol if target_profile == ''PS5'' else pc_vol }}'
+      delta: '{{ (target_vol | int) - (current_vol | int) }}'
+  - if:
+    - condition: template
+      value_template: '{{ delta | int > 0 }}'
+    then:
+    - action: script.bose_step_volume
+      data:
+        direction: up
+        steps: '{{ delta | int }}'
+    else:
+    - if:
+      - condition: template
+        value_template: '{{ delta | int < 0 }}'
+      then:
+      - action: script.bose_step_volume
+        data:
+          direction: down
+          steps: '{{ (delta | int) | abs }}'
+  - action: input_number.set_value
+    target:
+      entity_id: input_number.bose_estimated_volume
+    data:
+      value: '{{ target_vol | int }}'
+  - action: input_select.select_option
+    target:
+      entity_id: input_select.bose_active_profile
+    data:
+      option: '{{ target_profile }}'
+
+bose_set_volume_level:
+  alias: 'Bose: Set Volume Level (0-1)'
+  mode: queued
+  icon: mdi:volume-high
+  fields:
+    volume_level:
+      name: Volume Level
+      description: Float from 0.0 to 1.0
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 1
+          step: 0.01
+  sequence:
+  - variables:
+      max_steps: '{{ states(''input_number.bose_zero_reset_steps'') | int(100) }}'
+      cur_vol: '{{ states(''input_number.bose_estimated_volume'') | int(0) }}'
+      target_step: '{{ ((volume_level | float(0)) * max_steps) | round(0) | int }}'
+      delta: '{{ target_step - cur_vol }}'
+      ps5_vol: '{{ states(''input_number.bose_ps5_volume_steps'') | int(10) }}'
+      pc_vol: '{{ states(''input_number.bose_pc_volume_steps'') | int(22) }}'
+      next_profile: >
+        {% if target_step <= 0 %}
+          Zero
+        {% elif target_step == ps5_vol %}
+          PS5
+        {% elif target_step == pc_vol %}
+          PC
+        {% else %}
+          Custom
+        {% endif %}
+  - if:
+    - condition: template
+      value_template: '{{ target_step <= 0 }}'
+    then:
+    - action: script.bose_reset_to_zero
+      data:
+        full_reset: false
+    else:
+    - if:
+      - condition: template
+        value_template: '{{ delta > 0 }}'
+      then:
+      - action: script.bose_step_volume
+        data:
+          direction: up
+          steps: '{{ delta }}'
+      else:
+      - if:
+        - condition: template
+          value_template: '{{ delta < 0 }}'
+        then:
+        - action: script.bose_step_volume
+          data:
+            direction: down
+            steps: '{{ delta | abs }}'
+    - action: input_number.set_value
+      target:
+        entity_id: input_number.bose_estimated_volume
+      data:
+        value: '{{ target_step }}'
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.bose_active_profile
+      data:
+        option: '{{ next_profile }}'
+
+bose_nudge_volume:
+  alias: 'Bose: Nudge Volume (1 Step)'
+  mode: queued
+  icon: mdi:volume-medium
+  fields:
+    direction:
+      name: Direction
+      required: true
+      selector:
+        select:
+          options:
+          - up
+          - down
+  sequence:
+  - variables:
+      max_steps: '{{ states(''input_number.bose_zero_reset_steps'') | int(100) }}'
+      cur_vol: '{{ states(''input_number.bose_estimated_volume'') | int(0) }}'
+      new_vol: >
+        {% if direction == 'up' %}
+          {{ [max_steps, cur_vol + 1] | min }}
+        {% else %}
+          {{ [0, cur_vol - 1] | max }}
+        {% endif %}
+      ps5_vol: '{{ states(''input_number.bose_ps5_volume_steps'') | int(10) }}'
+      pc_vol: '{{ states(''input_number.bose_pc_volume_steps'') | int(22) }}'
+      next_profile: >
+        {% if new_vol <= 0 %}
+          Zero
+        {% elif new_vol == ps5_vol %}
+          PS5
+        {% elif new_vol == pc_vol %}
+          PC
+        {% else %}
+          Custom
+        {% endif %}
+  - action: button.press
+    target:
+      entity_id: >
+        {% if direction == 'up' %}
+          button.sitting_room_bose_solo_5_volume_up
+        {% else %}
+          button.sitting_room_bose_solo_5_volume_down
+        {% endif %}
+  - action: input_number.set_value
+    target:
+      entity_id: input_number.bose_estimated_volume
+    data:
+      value: '{{ new_vol }}'
+  - action: input_select.select_option
+    target:
+      entity_id: input_select.bose_active_profile
+    data:
+      option: '{{ next_profile }}'
+
+bose_select_source:
+  alias: 'Bose: Select Source / Preset'
+  mode: queued
+  icon: mdi:audio-input-stereo-minijack
+  fields:
+    source:
+      name: Source
+      required: true
+      selector:
+        text: {}
+  sequence:
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: '{{ source == ''Zero'' }}'
+      sequence:
+      - action: script.bose_reset_to_zero
+        data:
+          full_reset: true
+    - conditions:
+      - condition: template
+        value_template: '{{ source in [''PS5'', ''PC''] }}'
+      sequence:
+      - action: script.bose_set_profile
+        data:
+          target_profile: '{{ source }}'
+    - conditions:
+      - condition: template
+        value_template: '{{ source == ''AUX'' }}'
+      sequence:
+      - action: button.press
+        target:
+          entity_id: button.sitting_room_bose_solo_5_aux
+    - conditions:
+      - condition: template
+        value_template: '{{ source == ''Bluetooth'' }}'
+      sequence:
+      - action: button.press
+        target:
+          entity_id: button.sitting_room_bose_solo_5_bluetooth
+
+bose_set_bass_level:
+  alias: 'Bose: Set Bass Level (1-5)'
+  mode: queued
+  icon: mdi:speaker
+  fields:
+    level:
+      name: Bass Level
+      description: Bose Solo 5 Bass level (1 = min, 3 = mid, 5 = max)
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 5
+          step: 1
+  sequence:
+  - action: button.press
+    target:
+      entity_id: button.sitting_room_bose_solo_5_bass
+  - delay:
+      milliseconds: 250
+  - repeat:
+      count: 4
+      sequence:
+      - action: button.press
+        target:
+          entity_id: button.sitting_room_bose_solo_5_volume_down
+      - delay:
+          milliseconds: 180
+  - if:
+    - condition: template
+      value_template: '{{ (level | int(3)) > 1 }}'
+    then:
+    - repeat:
+        count: '{{ (level | int(3)) - 1 }}'
+        sequence:
+        - action: button.press
+          target:
+            entity_id: button.sitting_room_bose_solo_5_volume_up
+        - delay:
+            milliseconds: 180
+  - delay:
+      milliseconds: 200
+  - action: button.press
+    target:
+      entity_id: button.sitting_room_bose_solo_5_bass

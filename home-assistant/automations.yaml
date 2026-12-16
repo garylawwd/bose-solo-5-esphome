@@ -1,0 +1,94 @@
+# Add this automation to your Home Assistant automations.yaml.
+# Replace `switch.wake_pc` and `switch.ps5_279_power` with your own PC & console power switches.
+
+- id: bose_auto_volume_controller
+  alias: 'Bose: Auto Volume Controller (PC & PS5)'
+  description: Resets Bose Solo 5 to 0 after 60s when both PC and PS5 are off, and
+    adjusts volume cleanly between PC and PS5
+  mode: queued
+  triggers:
+  - trigger: state
+    entity_id: switch.ps5_279_power
+    from: 'off'
+    to: 'on'
+    id: ps5_on
+  - trigger: state
+    entity_id: switch.wake_pc
+    from: 'off'
+    to: 'on'
+    id: pc_on
+  - trigger: state
+    entity_id: switch.ps5_279_power
+    from: 'on'
+    to: 'off'
+    id: ps5_off
+  - trigger: state
+    entity_id: switch.wake_pc
+    from: 'on'
+    to: 'off'
+    id: pc_off
+  - trigger: template
+    value_template: >
+      {{ is_state('switch.wake_pc', 'off') and is_state('switch.ps5_279_power', 'off') }}
+    for:
+      seconds: 60
+    id: all_off
+  conditions:
+  - condition: state
+    entity_id: input_boolean.bose_auto_volume
+    state: 'on'
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: all_off
+      - condition: state
+        entity_id: switch.wake_pc
+        state: 'off'
+      - condition: state
+        entity_id: switch.ps5_279_power
+        state: 'off'
+      - condition: not
+        conditions:
+        - condition: state
+          entity_id: input_select.bose_active_profile
+          state: Zero
+      sequence:
+      - action: script.bose_reset_to_zero
+    - conditions:
+      - condition: trigger
+        id: ps5_on
+      sequence:
+      - action: script.bose_set_profile
+        data:
+          target_profile: PS5
+    - conditions:
+      - condition: trigger
+        id: pc_on
+      - condition: state
+        entity_id: switch.ps5_279_power
+        state: 'off'
+      sequence:
+      - action: script.bose_set_profile
+        data:
+          target_profile: PC
+    - conditions:
+      - condition: trigger
+        id: ps5_off
+      - condition: state
+        entity_id: switch.wake_pc
+        state: 'on'
+      sequence:
+      - action: script.bose_set_profile
+        data:
+          target_profile: PC
+    - conditions:
+      - condition: trigger
+        id: pc_off
+      - condition: state
+        entity_id: switch.ps5_279_power
+        state: 'on'
+      sequence:
+      - action: script.bose_set_profile
+        data:
+          target_profile: PS5
